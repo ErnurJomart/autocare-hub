@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет — AutoCare Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="logo" th:href="@{/}"><span class="logo-mark">AH</span> AutoCare Hub</a>
+    <div class="nav-links">
+        <a class="btn btn-outline" th:href="@{/catalog}">Каталог услуг</a>
+        <a class="btn btn-outline" th:href="@{/cart}">Корзина</a>
+        <span class="muted" th:text="${user.email}">user@example.com</span>
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-outline">Выйти</button>
+        </form>
+    </div>
+</nav>
+
+<main class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+            <div>
+                <span class="badge" th:text="'Роль: ' + ${user.role}">Роль: USER</span>
+                <h2 class="mt-16" style="margin-bottom: 4px;" th:text="'Добро пожаловать, ' + ${user.fullName} + '!'">Добро пожаловать!</h2>
+                <p class="muted" th:text="${user.email}">user@example.com</p>
+            </div>
+            <div style="text-align: right;">
+                <div class="muted">Учебный баланс</div>
+                <div class="price-tag" style="font-size: 1.6rem;"
+                     th:text="${#numbers.formatDecimal(user.demoBalance, 0, 'WHITESPACE', 0, 'POINT')} + ' ₸'">50 000 ₸</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid mt-24">
+        <div class="card">
+            <h3>Добавить авто в гараж</h3>
+            <form th:action="@{/cabinet/vehicles}" th:object="${vehicleRequest}" method="post" novalidate>
+                <div class="form-group">
+                    <label for="brand">Марка</label>
+                    <input id="brand" type="text" th:field="*{brand}" placeholder="Toyota">
+                    <div class="field-error" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+                </div>
+                <div class="form-group">
+                    <label for="model">Модель</label>
+                    <input id="model" type="text" th:field="*{model}" placeholder="Camry">
+                    <div class="field-error" th:if="${#fields.hasErrors('model')}" th:errors="*{model}"></div>
+                </div>
+                <div class="form-group">
+                    <label for="manufactureYear">Год выпуска</label>
+                    <input id="manufactureYear" type="number" th:field="*{manufactureYear}" placeholder="2020">
+                    <div class="field-error" th:if="${#fields.hasErrors('manufactureYear')}" th:errors="*{manufactureYear}"></div>
+                </div>
+                <div class="form-group">
+                    <label for="plateNumber">Госномер</label>
+                    <input id="plateNumber" type="text" th:field="*{plateNumber}" placeholder="777AAA01">
+                    <div class="field-error" th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Добавить в гараж</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Мой гараж (<span th:text="${#lists.size(vehicles)}">0</span>)</h3>
+            <p th:if="${#lists.isEmpty(vehicles)}" class="muted">
+                В гараже пока пусто. Добавьте первый автомобиль слева.
+            </p>
+
+            <div th:each="v : ${vehicles}" class="vehicle-item">
+                <div>
+                    <strong style="font-size: 1.05rem;" th:text="${v.brand + ' ' + v.model}">Toyota Camry</strong>
+                    <div class="muted" th:text="${v.manufactureYear + ' г.'}">2020 г.</div>
+                    <div class="plate-badge" th:text="${v.plateNumber}">777AAA01</div>
+                </div>
+                <form th:action="@{/cabinet/vehicles/{id}/delete(id=${v.id})}" method="post">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-24">
+        <h3>История заказов (<span th:text="${#lists.size(orders)}">0</span>)</h3>
+        <p th:if="${#lists.isEmpty(orders)}" class="muted">
+            Пока нет оплаченных заказов. Выберите услуги в <a th:href="@{/catalog}" style="color: #34d399;">каталоге</a>.
+        </p>
+
+        <div th:each="ord : ${orders}" class="vehicle-item" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+                <strong th:text="'Заказ #' + ${ord.id}">Заказ #1</strong>
+                <span class="badge" style="margin-left: 8px;" th:text="${ord.status}">PAID_SIMULATED</span>
+                <div class="muted" th:text="${ord.itemsSummary}">Услуги</div>
+                <div class="muted" th:text="${ord.discountDescription} + ' (скидка −' + ${#numbers.formatDecimal(ord.discountAmount, 0, 'WHITESPACE', 0, 'POINT')} + ' ₸)'"></div>
+            </div>
+            <div style="text-align: right;">
+                <div class="price-tag" th:text="${#numbers.formatDecimal(ord.finalAmount, 0, 'WHITESPACE', 0, 'POINT')} + ' ₸'">12 000 ₸</div>
+                <div class="muted" th:text="${#temporals.format(ord.createdAt, 'dd.MM.yyyy HH:mm')}">09.12.2026</div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

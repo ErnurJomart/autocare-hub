@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка — AutoCare Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="logo" th:href="@{/}">AutoCare Hub</a>
+</nav>
+
+<main class="container">
+    <div class="card auth-card" style="text-align: center;">
+        <h2>Что-то пошло не так</h2>
+        <div class="alert alert-error mt-16" th:text="${errorMessage}">Неизвестная ошибка</div>
+        <a class="btn btn-primary mt-16" th:href="@{/}">Вернуться на главную</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог услуг — AutoCare Hub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="logo" th:href="@{/}"><span class="logo-mark">AH</span> AutoCare Hub</a>
+    <div class="nav-links">
+        <a class="btn btn-outline" th:href="@{/catalog}">Каталог</a>
+        <a class="btn btn-outline" th:href="@{/cart}">Корзина</a>
+        <a class="btn btn-primary" th:href="@{/cabinet}">Личный кабинет</a>
+    </div>
+</nav>
+
+<main class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="card">
+        <h2>Каталог автоуслуг и расходников</h2>
+        <p class="muted" style="margin-bottom: 18px;">Выберите услугу на СТО, выезд мастера или расходники.</p>
+
+        <form th:action="@{/catalog}" method="get" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" name="query" th:value="${query}" placeholder="Поиск услуги (например, масло, шиномонтаж)..."
+                   style="flex: 1; min-width: 220px; padding: 11px 13px; border-radius: 8px; border: 1px solid #2b3e63; background: #0b1220; color: #f8fafc;">
+            <input type="hidden" name="category" th:if="${selectedCategory != null}" th:value="${selectedCategory}">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a class="btn btn-outline" th:href="@{/catalog}">Сбросить</a>
+        </form>
+
+        <div class="nav-links mt-16" style="flex-wrap: wrap;">
+            <a class="btn" th:href="@{/catalog(query=${query})}"
+               th:classappend="${selectedCategory == null} ? ' btn-primary' : ' btn-outline'">Все</a>
+            <a th:each="cat : ${categories}" class="btn"
+               th:href="@{/catalog(category=${cat}, query=${query})}"
+               th:classappend="${selectedCategory == cat} ? ' btn-primary' : ' btn-outline'"
+               th:text="${cat.label}">Категория</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(services)}" class="card mt-24" style="text-align: center;">
+        <p class="muted">По вашему запросу ничего не найдено.</p>
+    </div>
+
+    <section class="grid mt-24">
+        <div class="card card-hover" th:each="item : ${services}" style="display: flex; flex-direction: column; justify-content: space-between;">            <div>
+                <span class="badge" th:text="${item.category.label}">На СТО</span>
+                <h3 class="mt-16" th:text="${item.title}">Название услуги</h3>
+                <p class="muted" th:text="${item.description}">Описание услуги</p>
+            </div>
+            <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <strong style="color: #34d399; font-size: 1.2rem;"
+                            th:text="${#numbers.formatDecimal(item.price, 0, 'WHITESPACE', 0, 'POINT')} + ' ₸'">12 000 ₸</strong>
+                    <span class="muted" th:text="'~' + ${item.durationMinutes} + ' мин'">~40 мин</span>
+                </div>
+                <form th:action="@{/cart/add/{id}(id=${item.id})}" method="post">
+                    <button type="submit" class="btn btn-primary btn-full">В корзину</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
